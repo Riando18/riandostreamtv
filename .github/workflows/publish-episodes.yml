@@ -13,28 +13,35 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Download episodes from Drive and publish release v1
+      - name: Download French version, split into 9 episodes, publish release v1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          curl -L --fail --retry 5 --retry-delay 5 -o source-vf.mp4 "https://video.twimg.com/amplify_video/2137146863614558208/vid/avc1/1920x1080/FdaF7WNKngOHzxPr.mp4?tag=29"
+          ls -lh source-vf.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of default=nw=1 source-vf.mp4
           mkdir -p episodes
-          declare -A ids=(
-            [episode-01.mp4]=1eYa8sWxjKdPTbiTlpg_dHQTdJRo_nhke
-            [episode-02.mp4]=1kzszJ3imZRhZUeYPvk7f8WK-gWbYEpvP
-            [episode-03.mp4]=1hrdwroHhBm-rKFru2eI7rCmgHAyFJe70
-            [episode-04.mp4]=1Nei9eB9Xkxndp3sIxafbhoKIfE8FBbER
-            [episode-05.mp4]=1RYPnVjTnlaXxvIFaU5SeheQLl8wlgFQ4
-            [episode-06.mp4]=12qp_mQVTlpQyu13_OrVardZ1-9P9JYGa
-            [episode-07.mp4]=196UVoQ__6kl5_kZuniRFT69OnB0STK_3
-            [episode-08.mp4]=1ZYEEehvCJRh7r9rzX4xO97UDCMN95_Oj
-            [episode-09.mp4]=1SfZf9GgzgBtPPKZR7VSJ3sAbRrSMvxWe
-          )
-          for name in "${!ids[@]}"; do
-            echo "Downloading $name"
-            curl -L --fail --retry 3 -o "episodes/$name" "https://drive.usercontent.google.com/download?id=${ids[$name]}&export=download&confirm=t"
-            ls -lh "episodes/$name"
-          done
+          # Intro credits last about 9 seconds; chapter boundaries from the
+          # original timeline are shifted by that intro.
+          python3 - <<'PY'
+          import subprocess
+          offset = 9.0
+          bounds = [0, 1053.88, 2095.96, 3547.2, 4821.2, 6550.68, 8663.08, 9691.72, 10349.52, None]
+          for i in range(9):
+              start = bounds[i] + (offset if i > 0 else 0)
+              out = f"episodes/episode-{i+1:02d}.mp4"
+              cmd = ["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", "source-vf.mp4"]
+              if bounds[i+1] is not None:
+                  cmd += ["-t", str(bounds[i+1] - bounds[i] + (offset if i == 0 else 0))]
+              cmd += ["-c", "copy", "-movflags", "+faststart", out]
+              print(" ".join(cmd), flush=True)
+              subprocess.run(cmd, check=True)
+          PY
+          ls -lh episodes/
+          for f in episodes/*.mp4; do echo "$f"; ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"; done
           if gh release view v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload v1 episodes/*.mp4 --clobber --repo "$GITHUB_REPOSITORY"
           else

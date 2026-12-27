@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0b0b10">
+<title>RiandoStreamTV — La Bible, anime VF</title>
+<meta name="description" content="La Bible en anime, version française, en 9 épisodes.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0b0b10;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit}.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,48px);background:linear-gradient(#000c,transparent)}
+.brand{font-weight:900;letter-spacing:.2px;font-size:clamp(20px,3vw,30px)}.brand span{color:#e50914}.top small{color:#ddd}
+.hero{min-height:92svh;display:flex;align-items:flex-end;padding:110px clamp(16px,4vw,48px) 48px;background:linear-gradient(90deg,#000e 0%,#0009 48%,#0002 100%),linear-gradient(0deg,#0b0b10 0%,transparent 45%),url("assets/affiche.jpg") center/cover}
+.hero-inner{max-width:760px}.kicker{color:#f5c518;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(48px,9vw,104px);line-height:.92;margin:12px 0}.subtitle{font-size:clamp(20px,3vw,32px);font-weight:700;margin:0 0 14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.meta span{border:1px solid #ffffff55;background:#0008;border-radius:999px;padding:6px 11px;font-size:14px}
+.desc{color:#eee;font-size:clamp(16px,2vw,20px);line-height:1.55;max-width:650px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:14px 24px;font-weight:850}.play{background:#fff;color:#000}.resume{background:#e50914;color:#fff}.ghost{background:#ffffff2b;color:#fff;backdrop-filter:blur(8px)}
+main{padding:10px clamp(16px,4vw,48px) 64px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:26px 0 18px}h2{font-size:clamp(28px,4vw,44px);margin:0}.section-head p{color:#bbb;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}.card{background:#17171f;border:1px solid #ffffff18;border-radius:14px;overflow:hidden;text-align:left;color:#fff;padding:0;width:100%}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.card-body{padding:16px}.card-top{display:flex;justify-content:space-between;gap:12px;color:#bbb;font-size:14px}.card h3{margin:8px 0;font-size:21px;line-height:1.25}.card p{color:#ccc;line-height:1.45;margin:0}
+.progress{height:5px;background:#ffffff26;border-radius:99px;overflow:hidden;margin-top:16px}.progress i{display:block;height:100%;width:0;background:#e50914}.watched{color:#7ee787!important;font-weight:750}
+.player-wrap{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}.player-wrap.open{display:flex}
+.player-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#000}.player-head strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-head button{padding:10px 14px;background:#ffffff22;color:#fff}.player-head .fs{background:#e50914}
+video{width:100%;height:100%;min-height:0;background:#000}video::cue{background:#000d;color:#fff;font-size:1.05em;line-height:1.35}
+.player-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#000}.player-foot button{background:#ffffff22;color:#fff;padding:11px 16px}.player-foot button:disabled{opacity:.35;cursor:default}
+.notice{color:#aaa;line-height:1.55;max-width:900px}footer{padding:28px clamp(16px,4vw,48px);color:#888;border-top:1px solid #ffffff18}
+@media(max-width:640px){.top small{display:none}.hero{min-height:88svh;padding-bottom:34px}.actions button{flex:1}.player-head button{padding:9px 10px}.player-head strong{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">Riando<span>Stream</span>TV</div><small>Version française · Sans pub</small></header>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="kicker">RiandoStreamTV présente</div>
+    <h1>La Bible</h1>
+    <p class="subtitle">Anime — Version française</p>
+    <div class="meta"><span>9 épisodes</span><span>3 h 11</span><span>1080p</span><span>Voix françaises</span><span>Sous-titres français</span></div>
+    <p class="desc">De la naissance de Jésus à la Résurrection, un film anime découpé en 9 chapitres cohérents, avec des voix différentes selon les personnages et une voix narrative.</p>
+    <div class="actions">
+      <button class="play" id="playBtn" type="button">▶ Lecture</button>
+      <button class="resume" id="resumeBtn" type="button" hidden></button>
+      <button class="ghost" type="button" onclick="document.getElementById('episodes').scrollIntoView()">Épisodes</button>
+    </div>
+  </div>
+</section>
+<main>
+  <div class="section-head" id="episodes"><div><h2>Épisodes</h2><p>Choisis un chapitre ou reprends là où tu t’étais arrêté.</p></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="notice">Ta progression est gardée sur cet appareil et ce navigateur. Si tu partages le lien, chaque personne aura sa propre progression.</p>
+</main>
+<footer>RiandoStreamTV · La Bible — Anime VF</footer>
+
+<div class="player-wrap" id="playerWrap" aria-hidden="true">
+  <div class="player-head">
+    <button type="button" id="backBtn">← Retour</button>
+    <strong id="playerTitle"></strong>
+    <button type="button" id="subBtn">ST FR</button>
+    <button type="button" class="fs" id="fsBtn">Plein écran</button>
+  </div>
+  <video id="video" controls playsinline webkit-playsinline preload="metadata" crossorigin="anonymous"></video>
+  <div class="player-foot">
+    <button type="button" id="prevBtn">← Précédent</button>
+    <button type="button" id="nextBtn">Suivant →</button>
+  </div>
+</div>
+
+<script>
+const RELEASE = "https://github.com/Riando18/riandostreamtv/releases/download/v1/";
+const EPISODES = [
+  {n:1,title:"La naissance et l’enfance de Jésus",desc:"Zacharie, Marie, Bethléem, les mages et Jésus au Temple.",dur:1053.88},
+  {n:2,title:"Le baptême et le début de la mission",desc:"Jean-Baptiste, le baptême de Jésus, le désert et les premiers signes.",dur:1042.08},
+  {n:3,title:"Les premiers disciples et le Sermon",desc:"L’appel des disciples, les miracles, le Sermon sur la montagne et les paraboles.",dur:1451.24},
+  {n:4,title:"La tempête calmée et les miracles",desc:"La traversée, les guérisons, la foule nourrie et Jésus marche sur l’eau.",dur:1274},
+  {n:5,title:"La Transfiguration et la route vers Jérusalem",desc:"Pierre reconnaît le Christ, la Transfiguration, les paraboles et les guérisons.",dur:1729.48},
+  {n:6,title:"Lazare, Jérusalem et la Cène",desc:"Lazare relevé, l’entrée à Jérusalem, les derniers enseignements et le dernier repas.",dur:2112.4},
+  {n:7,title:"Gethsémani, l’arrestation et le procès",desc:"La prière au jardin, l’arrestation, le reniement de Pierre et le procès devant Pilate.",dur:1028.64},
+  {n:8,title:"La crucifixion et le tombeau",desc:"Le chemin de croix, la mort de Jésus et sa mise au tombeau.",dur:657.8},
+  {n:9,title:"La Résurrection et l’Ascension",desc:"Le tombeau vide, les apparitions de Jésus et l’envoi des disciples.",dur:1107.188}
+];
+const KEY = "riandostreamtv-progress-v1";
+const pad = n => String(n).padStart(2,"0");
+const fmt = s => { s=Math.max(0,Math.round(s)); const m=Math.floor(s/60), r=s%60; return m+" min"+(r?" "+pad(r):""); };
+const grid = document.getElementById("grid");
+const video = document.getElementById("video");
+const wrap = document.getElementById("playerWrap");
+let current = 1, saveTimer = null, subsOn = true;
+
+function loadProgress(){ try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}} }
+function saveProgress(){
+  if(!video.duration || !isFinite(video.duration)) return;
+  const p = loadProgress();
+  p[current] = {time: video.currentTime, duration: video.duration, done: video.currentTime >= video.duration - 8, updated: Date.now()};
+  p.last = current;
+  try{localStorage.setItem(KEY, JSON.stringify(p))}catch(e){}
+  renderProgress();
+}
+function renderProgress(){
+  const p = loadProgress();
+  document.querySelectorAll("[data-progress]").forEach(el=>{
+    const n = el.dataset.progress, item = p[n];
+    const pct = item && item.duration ? Math.min(100, item.time/item.duration*100) : 0;
+    el.style.width = pct + "%";
+    const label = document.querySelector('[data-state="'+n+'"]');
+    if(label) label.textContent = item?.done ? "Terminé" : item?.time > 20 ? "Reprendre · reste " + fmt(item.duration-item.time) : "";
+    if(label) label.className = item?.done ? "watched" : "";
+  });
+  const last = p.last, item = last && p[last];
+  const btn = document.getElementById("resumeBtn");
+  if(item && !item.done && item.time > 20){
+    btn.hidden = false;
+    btn.textContent = "▶ Reprendre l’épisode " + last + " · reste " + fmt(item.duration-item.time);
+    btn.onclick = () => openEpisode(last, item.time);
+  } else btn.hidden = true;
+}
+EPISODES.forEach(ep=>{
+  const b = document.createElement("button");
+  b.className = "card"; b.type = "button";
+  b.innerHTML = '<img loading="lazy" src="assets/episode-'+pad(ep.n)+'.jpg" alt="">' +
+    '<div class="card-body"><div class="card-top"><span>Épisode '+ep.n+'</span><span>'+fmt(ep.dur)+'</span></div>' +
+    '<h3>'+ep.title+'</h3><p>'+ep.desc+'</p><p data-state="'+ep.n+'"></p>' +
+    '<div class="progress"><i data-progress="'+ep.n+'"></i></div></div>';
+  b.onclick = () => {
+    const item = loadProgress()[ep.n];
+    openEpisode(ep.n, item && !item.done ? item.time : 0);
+  };
+  grid.appendChild(b);
+});
+function applySubs(){
+  for(const track of video.textTracks) track.mode = subsOn ? "showing" : "hidden";
+  document.getElementById("subBtn").textContent = subsOn ? "ST FR" : "ST off";
+}
+function openEpisode(n, startAt=0){
+  current = n;
+  const ep = EPISODES[n-1];
+  document.getElementById("playerTitle").textContent = "Épisode " + n + " sur 9 · " + ep.title;
+  document.getElementById("prevBtn").disabled = n === 1;
+  document.getElementById("nextBtn").disabled = n === 9;
+  video.poster = "assets/episode-" + pad(n) + ".jpg";
+  video.innerHTML = "";
+  const source = document.createElement("source");
+  source.src = RELEASE + "episode-" + pad(n) + ".mp4";
+  source.type = "video/mp4";
+  const track = document.createElement("track");
+  track.kind = "subtitles"; track.label = "Français"; track.srclang = "fr";
+  track.src = "subtitles/episode-" + pad(n) + ".vtt"; track.default = true;
+  video.append(source, track);
+  wrap.classList.add("open"); wrap.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+  video.load();
+  video.addEventListener("loadedmetadata", function once(){
+    video.removeEventListener("loadedmetadata", once);
+    if(startAt > 5 && startAt < video.duration - 8) video.currentTime = startAt;
+    applySubs();
+    video.play().catch(()=>{});
+  });
+  track.addEventListener("load", applySubs);
+  setTimeout(applySubs, 500);
+}
+function closePlayer(){
+  saveProgress(); video.pause();
+  wrap.classList.remove("open"); wrap.setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+}
+document.getElementById("playBtn").onclick = () => openEpisode(1,0);
+document.getElementById("backBtn").onclick = closePlayer;
+document.getElementById("prevBtn").onclick = () => current > 1 && openEpisode(current-1,0);
+document.getElementById("nextBtn").onclick = () => current < 9 && openEpisode(current+1,0);
+document.getElementById("subBtn").onclick = () => { subsOn = !subsOn; applySubs(); };
+document.getElementById("fsBtn").onclick = async () => {
+  try{
+    if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    else if(video.requestFullscreen) await video.requestFullscreen();
+    else if(wrap.requestFullscreen) await wrap.requestFullscreen();
+  }catch(e){}
+  setTimeout(applySubs, 400);
+};
+video.addEventListener("timeupdate", () => {
+  if(saveTimer) return;
+  saveTimer = setTimeout(()=>{ saveTimer=null; saveProgress(); }, 3000);
+});
+video.addEventListener("pause", saveProgress);
+video.addEventListener("ended", () => { saveProgress(); if(current < 9) openEpisode(current+1,0); });
+document.addEventListener("visibilitychange", () => { if(document.hidden) saveProgress(); });
+window.addEventListener("pagehide", saveProgress);
+renderProgress();
+</script>
+</body>
+</html>

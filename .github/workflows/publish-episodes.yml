@@ -1,0 +1,43 @@
+name: Publish episodes release
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-episodes.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download episodes from Drive and publish release v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p episodes
+          declare -A ids=(
+            [episode-01.mp4]=1eYa8sWxjKdPTbiTlpg_dHQTdJRo_nhke
+            [episode-02.mp4]=1kzszJ3imZRhZUeYPvk7f8WK-gWbYEpvP
+            [episode-03.mp4]=1hrdwroHhBm-rKFru2eI7rCmgHAyFJe70
+            [episode-04.mp4]=1Nei9eB9Xkxndp3sIxafbhoKIfE8FBbER
+            [episode-05.mp4]=1RYPnVjTnlaXxvIFaU5SeheQLl8wlgFQ4
+            [episode-06.mp4]=12qp_mQVTlpQyu13_OrVardZ1-9P9JYGa
+            [episode-07.mp4]=196UVoQ__6kl5_kZuniRFT69OnB0STK_3
+            [episode-08.mp4]=1ZYEEehvCJRh7r9rzX4xO97UDCMN95_Oj
+            [episode-09.mp4]=1SfZf9GgzgBtPPKZR7VSJ3sAbRrSMvxWe
+          )
+          for name in "${!ids[@]}"; do
+            echo "Downloading $name"
+            curl -L --fail --retry 3 -o "episodes/$name" "https://drive.usercontent.google.com/download?id=${ids[$name]}&export=download&confirm=t"
+            ls -lh "episodes/$name"
+          done
+          if gh release view v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1 episodes/*.mp4 --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create v1 episodes/*.mp4 --title "RiandoStreamTV — La Bible Anime VF" --notes "Épisodes VF de RiandoStreamTV." --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release view v1 --repo "$GITHUB_REPOSITORY"
